@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>静谧阅读 · 付费博客</title>
+  <style>
+    /* 全局样式 & 重置 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f7f5f0;
+      font-family: 'Segoe UI', 'Roboto', 'Noto Serif SC', 'Georgia', 'Times New Roman', 华文楷体, 楷体, 宋体, serif;
+      color: #2e2e2c;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      margin: 0;
+    }
+
+    /* 主容器：模拟博客卡片流 */
+    .blog-container {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* 头部区域 */
+    .site-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .site-title {
+      font-size: 2.6rem;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: #3a4a3f;
+      border-bottom: 2px solid #d9cdb3;
+      display: inline-block;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-family: "Noto Serif SC", "Times New Roman", 楷体, serif;
+    }
+
+    .site-subtitle {
+      font-size: 1rem;
+      color: #6b5e4f;
+      margin-top: 0.4rem;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    .subtitle-icon {
+      font-size: 1.2rem;
+    }
+
+    /* 文章卡片 */
+    .post-card {
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+      padding: 1.8rem 2rem;
+      transition: all 0.25s ease;
+      border: 1px solid #ede7db;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      cursor: pointer;
+      position: relative;
+      backdrop-filter: blur(2px);
+    }
+
+    .post-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 28px rgba(0, 0, 0, 0.06), 0 4px 10px rgba(0, 0, 0, 0.03);
+      border-color: #cbb89e;
+      background: #fffdf9;
+    }
+
+    /* 付费标记（小锁图标） */
+    .premium-badge {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 0.8rem;
+      color: #b28b5e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .premium-badge span {
+      background: #f3ede5;
+      padding: 0.2rem 0.9rem;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      color: #5e4c38;
+    }
+
+    .post-title {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #2d3a2c;
+      line-height: 1.3;
+      margin-top: 0.2rem;
+      font-family: "Noto Serif SC", "Georgia", 楷体, serif;
+      word-break: break-word;
+    }
+
+    .post-excerpt {
+      font-size: 1rem;
+      color: #5f5b53;
+      margin-top: 0.2rem;
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.8rem;
+      border-top: 1px dashed #e4d9c8;
+      padding-top: 1rem;
+      font-size: 0.85rem;
+      color: #8b7a64;
+    }
+
+    .read-action {
+      font-weight: 500;
+      color: #9b7b56;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .lock-icon {
+      font-size: 1rem;
+    }
+
+    /* 空状态提示（无文章时） */
+    .empty-message {
+      text-align: center;
+      background: #fffdf9;
+      border-radius: 18px;
+      padding: 3rem 2rem;
+      color: #988f7e;
+      font-style: italic;
+      border: 1px solid #e5dccf;
+      font-size: 1.1rem;
+    }
+
+    /* 响应式调整 */
+    @media (max-width: 500px) {
+      body {
+        padding: 1.2rem 0.8rem;
+      }
+
+      .post-card {
+        padding: 1.4rem 1.2rem;
+      }
+
+      .post-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="blog-container">
+    <!-- 头部 -->
+    <header class="site-header">
+      <h1 class="site-title">· 半页书屋 ·</h1>
+      <div class="site-subtitle">
+        <span class="subtitle-icon">🔒</span> 每篇文章均为付费内容 <span class="subtitle-icon">🔒</span>
+      </div>
+    </header>
+
+    <!-- 文章列表将会由 JavaScript 动态渲染到这里 -->
+    <div id="postsList" class="posts-list">
+      <!-- 动态插入卡片 -->
+    </div>
+  </div>
+
+  <!-- JSON 数据以 script 标签形式存储，符合题目要求 -->
+  <script type="application/json" id="blogData">
+    [
+      {
+        "id": 1,
+        "title": "时间之外的追寻",
+        "excerpt": "在日复一日的循环里，我们如何找到属于自己的节奏？这篇文章探讨了慢生活与现代焦虑之间的平衡，从一杯手冲咖啡说起。",
+        "date": "2025-03-12"
+      },
+      {
+        "id": 2,
+        "title": "城市孤岛与深夜书店",
+        "excerpt": "当城市陷入沉睡，24小时书店的灯光为谁而亮？记录那些在文字中寻找庇护的陌生人，以及他们未说出口的故事。",
+        "date": "2025-04-05"
+      },
+      {
+        "id": 3,
+        "title": "手工艺的数字化困境",
+        "excerpt": "传统陶艺人在面对AI设计冲击时的思考：手工的瑕疵是否正是人类创造力的最后堡垒？一份来自景德镇的田野笔记。",
+        "date": "2025-04-18"
+      },
+      {
+        "id": 4,
+        "title": "食谱里的家族记忆",
+        "excerpt": "一道红烧肉的做法，承载了三代人的迁徙与融合。味觉如何成为我们最牢固的记忆载体？",
+        "date": "2025-05-01"
+      },
+      {
+        "id": 5,
+        "title": "极简主义：拥有更少，还是体验更多？",
+        "excerpt": "清理掉半个衣柜的衣服后，我反而觉得生活更沉重了。重新审视消费与幸福之间被误读的关系。",
+        "date": "2025-05-16"
+      }
+    ]
+  </script>
+
+  <script>
+    (function() {
+      // ---------- 获取博客数据 ----------
+      const blogDataElement = document.getElementById('blogData');
+      if (!blogDataElement) {
+        console.warn('未找到博客数据脚本标签');
+        return;
+      }
+
+      let posts = [];
+      try {
+        // 从script标签中解析JSON格式的文章数组
+        const jsonString = blogDataElement.textContent.trim();
+        if (jsonString) {
+          posts = JSON.parse(jsonString);
+        } else {
+          console.warn('博客数据为空');
+        }
+      } catch (error) {
+        console.error('解析博客JSON数据失败：', error);
+        // 如果解析失败，posts保持为空数组，后续会显示空状态
+        posts = [];
+      }
+
+      // ---------- 获取文章列表容器 ----------
+      const postsContainer = document.getElementById('postsList');
+      if (!postsContainer) {
+        console.error('找不到文章列表容器 #postsList');
+        return;
+      }
+
+      /**
+       * 支付函数 —— 点击文章时触发
+       * 根据题目要求：点击文章触发 pay 函数，console.log("pay")
+       */
+      function pay(postData) {
+        // 输出 "pay" 到控制台，符合要求
+        console.log("pay");
+        
+        // 可选：也可以输出一些文章信息方便调试（不影响题目要求的主要行为）
+        if (postData && postData.title) {
+          console.log(`尝试付费阅读：《${postData.title}》`);
+        } else {
+          console.log("触发付费操作");
+        }
+        
+        // 未来可以在这里集成真实的支付流程
+        // 目前仅按照题目要求实现 console.log("pay")
+      }
+
+      /**
+       * 渲染文章列表
+       * 根据 posts 数组动态创建卡片，并绑定点击事件
+       */
+      function renderPosts() {
+        // 清空容器
+        postsContainer.innerHTML = '';
+
+        // 如果没有文章，显示友好提示
+        if (!posts || posts.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-message';
+          emptyDiv.innerHTML = '✨ 暂无文章，请稍后再来 ✨<br><small style="font-size:0.8rem;">所有内容均为付费阅读</small>';
+          postsContainer.appendChild(emptyDiv);
+          return;
+        }
+
+        // 遍历文章数据，创建卡片
+        posts.forEach((post) => {
+          // 确保文章对象有基本属性，防止undefined破坏布局
+          const title = post.title || '未命名文章';
+          const excerpt = post.excerpt || '暂无简介';
+          // 可选日期展示
+          const date = post.date || '';
+
+          // 创建卡片外层 div
+          const card = document.createElement('div');
+          card.className = 'post-card';
+          
+          // 设置自定义属性存储文章id或整个对象，方便后续使用（虽然pay函数不要求参数，但保留灵活性）
+          card.setAttribute('data-post-id', post.id || '');
+          card.setAttribute('data-title', title);
+
+          // 构建卡片内部HTML结构
+          card.innerHTML = `
+            <div class="premium-badge">
+              <span><span class="lock-icon">🔒</span> 付费文章</span>
+            </div>
+            <h2 class="post-title">${escapeHTML(title)}</h2>
+            <p class="post-excerpt">${escapeHTML(excerpt)}</p>
+            <div class="card-footer">
+              <span class="post-date">${date ? `📅 ${escapeHTML(date)}` : ''}</span>
+              <span class="read-action">点击阅读 <span style="font-size:1.1rem;">→</span></span>
+            </div>
+          `;
+
+          // 绑定点击事件：触发 pay 函数
+          card.addEventListener('click', function(event) {
+            // 阻止事件冒泡（虽然外层没有其他监听，但保持良好习惯）
+            event.stopPropagation();
+            
+            // 调用 pay 函数，传入当前文章数据（方便后续扩展，但pay内部只执行console.log("pay")）
+            pay(post);
+          });
+
+          // 将卡片添加到容器
+          postsContainer.appendChild(card);
+        });
+      }
+
+      /**
+       * 简单的转义函数，防止XSS（虽然数据来自静态JSON，但安全处理是好习惯）
+       */
+      function escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // 初始渲染页面
+      renderPosts();
+
+      // 可选：如果将来需要动态刷新文章，可以暴露 render 方法，但目前直接渲染即可。
+      // 同时把 pay 函数挂载到 window 方便调试（非必须，但保留灵活性）
+      window.blogPay = pay;
+      
+      // 输出提示，说明首页已加载
+      console.log('博客首页已加载，所有文章均为付费内容。点击文章将在控制台输出 "pay"。');
+    })();
+  </script>
+</body>
+</html>
